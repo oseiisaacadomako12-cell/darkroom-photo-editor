@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Darkroom — Photo Editor</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">◐</span>
+      <span class="brand-name">Darkroom</span>
+    </div>
+    <label class="upload-btn">
+      Open image
+      <input type="file" id="fileInput" accept="image/*" hidden />
+    </label>
+  </header>
+
+  <main class="workspace">
+
+    <section class="canvas-stage">
+      <div class="canvas-frame" id="canvasFrame">
+        <canvas id="mainCanvas"></canvas>
+        <p class="empty-state" id="emptyState">Drop a photo here, or use "Open image" above.</p>
+      </div>
+      <div class="canvas-actions">
+        <button id="undoBtn" disabled>Undo</button>
+        <button id="resetBtn" disabled>Reset</button>
+        <button id="downloadBtn" disabled>Download</button>
+      </div>
+    </section>
+
+    <aside class="tools">
+
+      <div class="tool-group">
+        <h2 class="tool-eyebrow">Basic</h2>
+
+        <label class="slider-row">
+          <span>Brightness</span>
+          <input type="range" id="brightness" min="-100" max="100" value="0" />
+        </label>
+        <label class="slider-row">
+          <span>Contrast</span>
+          <input type="range" id="contrast" min="-100" max="100" value="0" />
+        </label>
+        <label class="slider-row">
+          <span>Saturation</span>
+          <input type="range" id="saturation" min="-100" max="100" value="0" />
+        </label>
+
+        <div class="btn-row">
+          <button data-crop="1:1">Crop 1:1</button>
+          <button data-crop="4:5">Crop 4:5</button>
+          <button data-crop="free" id="cropFreeBtn">Free crop</button>
+        </div>
+        <div class="btn-row">
+          <button id="rotateBtn">Rotate 90°</button>
+          <button id="flipBtn">Flip</button>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <h2 class="tool-eyebrow">Retouch</h2>
+
+        <p class="tool-sub">Skin</p>
+        <label class="slider-row">
+          <span>Smoothing amount</span>
+          <input type="range" id="autoSmoothAmount" min="0" max="100" value="55" />
+        </label>
+        <label class="slider-row">
+          <span>Skin detection</span>
+          <input type="range" id="autoSmoothSens" min="0" max="100" value="50" />
+        </label>
+        <div class="btn-row">
+          <button id="autoSmoothBtn" class="ai-btn" disabled>Smooth skin</button>
+          <button id="maskBtn" disabled>Hold to show skin</button>
+        </div>
+        <p class="tool-hint">Smooths skin only and keeps pores visible. Hold the skin button to see what it will touch in red. If part of the face is missed, raise Skin detection; if it spills onto lips or hair, lower it.</p>
+
+        <p class="tool-sub">Studio finish</p>
+        <label class="slider-row">
+          <span>Amount</span>
+          <input type="range" id="studioAmount" min="0" max="100" value="60" />
+        </label>
+        <button id="studioBtn" class="ai-btn" disabled>Apply studio finish</button>
+        <p class="tool-hint">Contrast curve, warm highlights, cool shadows, local contrast and a soft vignette.</p>
+
+        <p class="tool-sub">Brushes</p>
+        <div class="chip-row" id="brushTools">
+          <button data-brush="smooth" disabled>Smooth</button>
+          <button data-brush="heal" disabled>Heal</button>
+          <button data-brush="dodge" disabled>Lighten</button>
+          <button data-brush="burn" disabled>Darken</button>
+          <button data-brush="teeth" disabled>Teeth</button>
+          <button data-brush="eyes" disabled>Eyes</button>
+          <button data-brush="sharpen" disabled>Sharpen</button>
+        </div>
+        <label class="slider-row">
+          <span class="row-label">Size <output id="brushSizeVal"></output></span>
+          <input type="range" id="brushSize" min="0.5" max="20" step="0.5" value="3" />
+        </label>
+        <label class="slider-row">
+          <span class="row-label">Strength <output id="brushStrengthVal"></output></span>
+          <input type="range" id="brushStrength" min="5" max="100" value="60" />
+        </label>
+        <p class="tool-hint" id="brushHint">Pick a brush, then paint on the photo.</p>
+
+        <div class="btn-row">
+          <button id="compareBtn" disabled>Hold to compare with original</button>
+        </div>
+        <p class="status-line" id="retouchStatus"></p>
+
+        <p class="tool-sub">AI pro retouch</p>
+        <div class="preset-list">
+          <label><input type="radio" name="aiPreset" value="natural" checked /><span><b>Natural</b> Light cleanup, texture kept</span></label>
+          <label><input type="radio" name="aiPreset" value="polished" /><span><b>Polished</b> Beauty shoot: refined skin, sculpting light, brighter eyes</span></label>
+          <label><input type="radio" name="aiPreset" value="editorial" /><span><b>Editorial</b> Dramatic light, rich contrast, cinematic colour</span></label>
+          <label><input type="radio" name="aiPreset" value="lighting" /><span><b>Lighting only</b> Studio light and colour, skin untouched</span></label>
+        </div>
+        <input type="text" id="aiNotes" maxlength="300" placeholder="Optional note, e.g. keep the freckles" />
+        <button id="aiRetouchBtn" class="ai-btn" disabled>AI pro retouch</button>
+        <p class="tool-hint">Sends the photo to OpenAI. AI can drift from the real face, so use Compare and Undo if it doesn't look like the person. The result is capped at about 1.5K pixels on the long side.</p>
+        <p class="status-line" id="aiStatus"></p>
+      </div>
+
+      <div class="tool-group">
+        <h2 class="tool-eyebrow">Smart</h2>
+        <p class="tool-hint">Sends your photo to the server to remove the background.</p>
+        <button id="removeBgBtn" class="ai-btn">Remove background</button>
+        <p class="status-line" id="bgStatus"></p>
+      </div>
+
+      <div class="tool-group">
+        <h2 class="tool-eyebrow">Generative</h2>
+        <p class="tool-hint">Describe the change you want. Uses an AI image model on the server.</p>
+        <textarea id="genPrompt" rows="3" placeholder="e.g. change the sky to a dramatic sunset"></textarea>
+        <button id="genEditBtn" class="ai-btn">Generate edit</button>
+        <p class="status-line" id="genStatus"></p>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <div id="brushCursor" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+  <script src="retouch.js"></script>
+</body>
+</html>
